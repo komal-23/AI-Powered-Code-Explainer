@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI-Powered Code Explainer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet" />
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        form { margin-bottom: 20px; }
+        #result, #history { margin-top: 20px; }
+        mark { background-color: yellow; }
+    </style>
+</head>
+<body>
+    <h1>AI-Powered Code Explainer</h1>
+    <form id="codeForm">
+        <!-- <label for="language">Language:</label>
+        <select id="language" required>
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
+        </select><br><br> -->
+        <label for="code">Code Snippet in Python or JavaScript:</label><br>
+        <textarea id="code" rows="10" cols="50" required></textarea><br><br>
+        <button type="submit">Explain Code</button>
+    </form>
+    
+    <div id="result">
+        <h2>Explanation</h2>
+        <pre id="highlightedCode" class="language-python"></pre> <!-- Prism.js will handle class dynamically -->
+        <p id="explanation"></p>
+    </div>
+    
+    <div id="history">
+        <h2>History</h2>
+        <ul id="historyList"></ul>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
