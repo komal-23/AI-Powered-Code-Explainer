@@ -2,7 +2,6 @@
 header('Content-Type: application/json');
 
 $code = $_POST['code'] ?? '';
-// $language = $_POST['language'] ?? '';
 
 if (empty($code)) {
     echo json_encode(['error' => 'Invalid input']);

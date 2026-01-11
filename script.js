@@ -4,7 +4,6 @@ $(document).ready(function() {
     $('#codeForm').on('submit', function(e) {
         e.preventDefault();
         const code = $('#code').val();
-        // const language = $('#language').val();
 
         // AJAX call to PHP backend
         $.ajax({
