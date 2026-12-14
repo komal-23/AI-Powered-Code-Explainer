@@ -1,0 +1,71 @@
+name: AI Code Review Agent
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  models: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get PR Diff
+        id: diff
+        run: |
+          git diff origin/${{ github.base_ref }}...HEAD > pr_diff.txt
+          # Truncate to stay within token limits
+          head -c 25000 pr_diff.txt > truncated_diff.txt
+
+      - name: Run AI Code Review
+        id: ai_review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DIFF_CONTENT=$(cat truncated_diff.txt)
+          
+          PAYLOAD=$(jq -n \
+            --arg diff "$DIFF_CONTENT" \
+            '{
+              model: "gpt-4o-mini",
+              messages: [
+                {
+                  role: "system",
+                  content: "You are a senior software engineer reviewing a GitHub Pull Request. Provide concise, actionable feedback on bugs, security issues, edge cases, and code quality. Use bullet points and include code suggestions where helpful."
+                },
+                {
+                  role: "user",
+                  content: ("Review the following git diff:\n\n" + $diff)
+                }
+              ]
+            }')
+
+          RESPONSE=$(curl -s -X POST "https://azure.com" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -d "$PAYLOAD")
+
+          REVIEW_TEXT=$(echo "$RESPONSE" | jq -r '.choices[0].message.content // "Error generating review."')
+          
+          echo "$REVIEW_TEXT" > review_comment.md
+
+      - name: Post Review Comment on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('review_comment.md', 'utf8');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `## 🤖 AI Code Review\n\n${body}`
+            });
