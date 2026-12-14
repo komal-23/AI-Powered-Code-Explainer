@@ -1,4 +1,22 @@
 <?php
+require_once 'constants.php';
+
+
+header('Access-Control-Allow-Methods: POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Content-Type: application/json');
+    echo json_encode(['error' => 'Method not allowed']);
+    exit;
+}
+
 header('Content-Type: application/json');
 
 $code = $_POST['code'] ?? '';
@@ -14,8 +32,6 @@ if (!$apiKey) {
     echo json_encode(['error' => 'OpenAI API key not found']);
     exit;
 }
-
-$url = 'https://api.openai.com/v1/chat/completions';
 
 $prompt = "
 You are a strict code validator and explainer.
