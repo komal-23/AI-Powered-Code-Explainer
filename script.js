@@ -4,7 +4,7 @@ $(document).ready(function() {
     $('#codeForm').on('submit', function(e) {
         e.preventDefault();
         const code = $('#code').val();
-
+        console.log(code);
         // AJAX call to PHP backend
         $.ajax({
             url: 'app.php',

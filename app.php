@@ -17,13 +17,27 @@ if (!$apiKey) {
 
 $url = 'https://api.openai.com/v1/chat/completions';
 
-$prompt = "Explain this python or javascipt code snippet in 2–4 plain-English sentences.
-Also list key parts (functions, conditions, loops).
-Respond strictly in JSON:
-{\"explanation\":\"...\",\"keyParts\":[\"...\"]}
+$prompt = "
+You are a strict code validator and explainer.
+
+Task:
+1. Check whether the given code is valid python or javascript code.
+2. If the code is NOT python or javascript, respond ONLY in JSON:
+   {\"error\":\"This code is not valid python or javascript. Please submit only python or javascript code.\"}
+
+3. If the code IS valid:
+   - Explain it in 2–4 simple English sentences
+   - List key parts (functions, loops, conditions)
+
+Respond STRICTLY in JSON:
+{
+  \"explanation\": \"...\",
+  \"keyParts\": [\"...\"]
+}
 
 Code:
-$code";
+$code
+";
 
 $data = [
     'model' => 'gpt-4o-mini',
